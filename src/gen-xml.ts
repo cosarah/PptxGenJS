@@ -689,6 +689,32 @@ function slideObjectToXml (slide: PresSlide | SlideLayout): string {
 				strSlideXml += '</p:graphicFrame>'
 				break
 
+			case SLIDE_OBJECT_TYPES.formula:
+				strSlideXml += '<p:sp>'
+				strSlideXml += ' <p:nvSpPr>'
+				strSlideXml += `  <p:cNvPr id="${idx + 2}" name="${slideItemObj.options?.objectName || ''}"/>`
+				strSlideXml += '  <p:cNvSpPr txBox="1"/>'
+				strSlideXml += '  <p:nvPr/>'
+				strSlideXml += ' </p:nvSpPr>'
+				strSlideXml += ' <p:spPr>'
+				strSlideXml += `  <a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>`
+				strSlideXml += '  <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>'
+				strSlideXml += '  <a:noFill/>'
+				strSlideXml += ' </p:spPr>'
+				strSlideXml += ' <p:txBody>'
+				strSlideXml += '  <a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0"><a:spAutoFit/></a:bodyPr>'
+				strSlideXml += '  <a:lstStyle/>'
+				strSlideXml += '  <a:p>'
+				strSlideXml += '   <a:pPr/>'
+				strSlideXml += '   <m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">'
+				strSlideXml += '    <m:oMathParaPr><m:jc m:val="left"/></m:oMathParaPr>'
+				strSlideXml += `    ${slideItemObj.formula}`
+				strSlideXml += '   </m:oMathPara>'
+				strSlideXml += '  </a:p>'
+				strSlideXml += ' </p:txBody>'
+				strSlideXml += '</p:sp>'
+				break
+
 			default:
 				strSlideXml += ''
 				break
@@ -1560,7 +1586,8 @@ export function makeXmlSlide (slide: PresSlide): string {
 	return (
 		`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${CRLF}` +
 		'<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
-		'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"' +
+		'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ' +
+		'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"' +
 		`${slide?.hidden ? ' show="0"' : ''}>` +
 		`${slideObjectToXml(slide)}` +
 		'<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>'

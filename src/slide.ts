@@ -6,6 +6,7 @@ import { CHART_NAME, SHAPE_NAME } from './core-enums'
 import {
 	AddSlideProps,
 	BackgroundProps,
+	FormulaProps,
 	HexColor,
 	IChartMulti,
 	IChartOpts,
@@ -241,6 +242,16 @@ export default class Slide {
 	addText(text: string | TextProps[], options?: TextPropsOptions): Slide {
 		const textParam = typeof text === 'string' || typeof text === 'number' ? [{ text, options }] : text
 		genObj.addTextDefinition(this, textParam, options, false)
+		return this
+	}
+
+	/**
+	 * Add formula (Office Math / OMML) to Slide
+	 * @param {FormulaProps} options - formula options
+	 * @return {Slide} this Slide
+	 */
+	addFormula(options: FormulaProps): Slide {
+		genObj.addFormulaDefinition(this, options)
 		return this
 	}
 }

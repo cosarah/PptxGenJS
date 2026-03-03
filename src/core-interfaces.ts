@@ -606,6 +606,26 @@ export interface MediaProps extends PositionProps, DataOrPathProps, ObjectNamePr
 	path?: string
 }
 
+// formula =========================================================================================
+
+/**
+ * Add a formula (Office Math / OMML) to slide
+ */
+export interface FormulaProps extends PositionProps, ObjectNameProps {
+	/**
+	 * OMML XML string representing the formula
+	 */
+	omml: string
+	/**
+	 * Font size for the formula (points)
+	 */
+	fontSize?: number
+	/**
+	 * Font color (hex)
+	 */
+	color?: string
+}
+
 // shapes =========================================================================================
 
 export interface ShapeProps extends PositionProps, ObjectNameProps {
@@ -1680,6 +1700,7 @@ export interface ISlideObject {
 	mtype?: MediaType
 	mediaRid?: number
 	shape?: SHAPE_NAME
+	formula?: string
 }
 // PRIVATE ^^^
 

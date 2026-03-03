@@ -27,6 +27,7 @@ import {
 import {
 	AddSlideProps,
 	BackgroundProps,
+	FormulaProps,
 	IChartMulti,
 	IChartOptsLib,
 	IOptsChartData,
@@ -658,6 +659,30 @@ export function addNotesDefinition(target: PresSlide, notes: string): void {
 		_type: SLIDE_OBJECT_TYPES.notes,
 		text: [{ text: notes }],
 	})
+}
+
+/**
+ * Adds a formula (Office Math / OMML) object to a slide definition.
+ * @param {PresSlide} target slide object that the formula should be added to
+ * @param {FormulaProps} opts formula options
+ */
+export function addFormulaDefinition(target: PresSlide, opts: FormulaProps): void {
+	const newObject: ISlideObject = {
+		_type: SLIDE_OBJECT_TYPES.formula,
+		options: {
+			x: opts.x || 0,
+			y: opts.y || 0,
+			w: opts.w,
+			h: opts.h,
+			objectName: opts.objectName
+				? encodeXmlEntities(opts.objectName)
+				: `Formula ${target._slideObjects.filter((obj) => obj._type === SLIDE_OBJECT_TYPES.formula).length}`,
+			fontSize: opts.fontSize,
+			color: opts.color,
+		},
+		formula: opts.omml,
+	}
+	target._slideObjects.push(newObject)
 }
 
 /**

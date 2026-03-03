@@ -740,6 +740,7 @@ export enum SLIDE_OBJECT_TYPES {
 	'tablecell' = 'tablecell',
 	'text' = 'text',
 	'notes' = 'notes',
+	'formula' = 'formula',
 }
 export enum PLACEHOLDER_TYPES {
 	'title' = 'title',

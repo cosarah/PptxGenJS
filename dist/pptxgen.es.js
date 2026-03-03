@@ -1,4 +1,3 @@
-/* PptxGenJS 4.0.1 @ 2025-06-25T23:35:35.098Z */
 import JSZip from 'jszip';
 
 /******************************************************************************
@@ -588,6 +587,7 @@ var SLIDE_OBJECT_TYPES;
     SLIDE_OBJECT_TYPES["tablecell"] = "tablecell";
     SLIDE_OBJECT_TYPES["text"] = "text";
     SLIDE_OBJECT_TYPES["notes"] = "notes";
+    SLIDE_OBJECT_TYPES["formula"] = "formula";
 })(SLIDE_OBJECT_TYPES || (SLIDE_OBJECT_TYPES = {}));
 var PLACEHOLDER_TYPES;
 (function (PLACEHOLDER_TYPES) {
@@ -2180,6 +2180,29 @@ function addNotesDefinition(target, notes) {
     });
 }
 /**
+ * Adds a formula (Office Math / OMML) object to a slide definition.
+ * @param {PresSlide} target slide object that the formula should be added to
+ * @param {FormulaProps} opts formula options
+ */
+function addFormulaDefinition(target, opts) {
+    const newObject = {
+        _type: SLIDE_OBJECT_TYPES.formula,
+        options: {
+            x: opts.x || 0,
+            y: opts.y || 0,
+            w: opts.w,
+            h: opts.h,
+            objectName: opts.objectName
+                ? encodeXmlEntities(opts.objectName)
+                : `Formula ${target._slideObjects.filter((obj) => obj._type === SLIDE_OBJECT_TYPES.formula).length}`,
+            fontSize: opts.fontSize,
+            color: opts.color,
+        },
+        formula: opts.omml,
+    };
+    target._slideObjects.push(newObject);
+}
+/**
  * Adds a shape object to a slide definition.
  * @param {PresSlide} target slide object that the shape should be added to
  * @param {SHAPE_NAME} shapeName shape name
@@ -2898,6 +2921,15 @@ class Slide {
     addText(text, options) {
         const textParam = typeof text === 'string' || typeof text === 'number' ? [{ text, options }] : text;
         addTextDefinition(this, textParam, options, false);
+        return this;
+    }
+    /**
+     * Add formula (Office Math / OMML) to Slide
+     * @param {FormulaProps} options - formula options
+     * @return {Slide} this Slide
+     */
+    addFormula(options) {
+        addFormulaDefinition(this, options);
         return this;
     }
 }
@@ -5111,7 +5143,7 @@ function slideObjectToXml(slide) {
     strSlideXml += '<a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
     // STEP 3: Loop over all Slide.data objects and add them to this slide
     slide._slideObjects.forEach((slideItemObj, idx) => {
-        var _a, _b, _c, _d, _e, _f, _g, _h;
+        var _a, _b, _c, _d, _e, _f, _g, _h, _j;
         let x = 0;
         let y = 0;
         let cx = getSmartParseNumber('75%', 'X', slide._presLayout);
@@ -5648,6 +5680,31 @@ function slideObjectToXml(slide) {
                 strSlideXml += '  </a:graphicData>';
                 strSlideXml += ' </a:graphic>';
                 strSlideXml += '</p:graphicFrame>';
+                break;
+            case SLIDE_OBJECT_TYPES.formula:
+                strSlideXml += '<p:sp>';
+                strSlideXml += ' <p:nvSpPr>';
+                strSlideXml += `  <p:cNvPr id="${idx + 2}" name="${((_j = slideItemObj.options) === null || _j === void 0 ? void 0 : _j.objectName) || ''}"/>`;
+                strSlideXml += '  <p:cNvSpPr txBox="1"/>';
+                strSlideXml += '  <p:nvPr/>';
+                strSlideXml += ' </p:nvSpPr>';
+                strSlideXml += ' <p:spPr>';
+                strSlideXml += `  <a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>`;
+                strSlideXml += '  <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>';
+                strSlideXml += '  <a:noFill/>';
+                strSlideXml += ' </p:spPr>';
+                strSlideXml += ' <p:txBody>';
+                strSlideXml += '  <a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0"><a:spAutoFit/></a:bodyPr>';
+                strSlideXml += '  <a:lstStyle/>';
+                strSlideXml += '  <a:p>';
+                strSlideXml += '   <a:pPr/>';
+                strSlideXml += '   <m:oMathPara xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">';
+                strSlideXml += '    <m:oMathParaPr><m:jc m:val="left"/></m:oMathParaPr>';
+                strSlideXml += `    ${slideItemObj.formula}`;
+                strSlideXml += '   </m:oMathPara>';
+                strSlideXml += '  </a:p>';
+                strSlideXml += ' </p:txBody>';
+                strSlideXml += '</p:sp>';
                 break;
             default:
                 strSlideXml += '';
@@ -6492,7 +6549,8 @@ function makeXmlPresentationRels(slides) {
 function makeXmlSlide(slide) {
     return (`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>${CRLF}` +
         '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ' +
-        'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"' +
+        'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ' +
+        'xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"' +
         `${(slide === null || slide === void 0 ? void 0 : slide.hidden) ? ' show="0"' : ''}>` +
         `${slideObjectToXml(slide)}` +
         '<p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>');

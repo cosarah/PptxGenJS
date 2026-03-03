@@ -819,6 +819,7 @@ declare namespace PptxGenJS {
 		'tablecell' = 'tablecell',
 		'text' = 'text',
 		'notes' = 'notes',
+		'formula' = 'formula',
 	}
 	export enum TEXT_HALIGN {
 		'left' = 'left',
@@ -1432,6 +1433,26 @@ declare namespace PptxGenJS {
 		 * @example '/sounds/simpsons_haha.mp3' // embed mp3 audio clip from local directory
 		 */
 		path?: string
+	}
+
+	// formula =========================================================================================
+
+	/**
+	 * Add a formula (Office Math / OMML) to slide
+	 */
+	export interface FormulaProps extends PositionProps, ObjectNameProps {
+		/**
+		 * OMML XML string representing the formula
+		 */
+		omml: string
+		/**
+		 * Font size for the formula (points)
+		 */
+		fontSize?: number
+		/**
+		 * Font color (hex)
+		 */
+		color?: string
 	}
 
 	// shapes =========================================================================================
@@ -2528,6 +2549,7 @@ declare namespace PptxGenJS {
 	}
 	export interface PresSlide {
 		addChart: Function
+		addFormula: Function
 		addImage: Function
 		addMedia: Function
 		addNotes: Function
@@ -2629,6 +2651,12 @@ declare namespace PptxGenJS {
 		 * @type {Function}
 		 */
 		addChart(type: CHART_NAME | IChartMulti[], data: any[], options?: IChartOpts): Slide
+		/**
+		 * Add formula (Office Math / OMML) to Slide
+		 * @param {FormulaProps} options - formula options
+		 * @return {Slide} this Slide
+		 */
+		addFormula(options: FormulaProps): Slide
 		/**
 		 * Add image to Slide
 		 * @param {ImageProps} options - image options
